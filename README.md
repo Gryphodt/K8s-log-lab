@@ -113,8 +113,5 @@ PagerDuty AIOps Ready (2026)
 Datadog SRE Learning Path (2026)
 The Linux Foundation: Kubernetes & DevOps
 
-##👤 Connect with me
-
-LinkedIn | GitHub
 
 This project is part of my professional portfolio. Feel free to clone and adapt.
