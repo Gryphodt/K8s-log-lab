@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bank-log-generator
+  namespace: logging
+  labels:
+    app: bank
+spec:
+  containers:
+    - name: generator
+      image: alpine:latest
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          apk add --no-cache curl jq
+          echo "Starting bank transaction simulator..."
+          while true; do
+            TRANSACTION_ID=$(cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 8 | head -n 1)
+            AMOUNT=$((RANDOM % 10000 + 1))
+            if [ $((RANDOM % 10)) -eq 0 ]; then
+              STATUS="failed"
+              ERROR_MSG="insufficient_funds"
+            else
+              STATUS="success"
+              ERROR_MSG="null"
+            fi
+            TIMESTAMP=$(date -Iseconds)
+            LOG_JSON="{\"timestamp\":\"$TIMESTAMP\",\"service\":\"bank-transfer\",\"transaction_id\":\"$TRANSACTION_ID\",\"amount\":$AMOUNT,\"status\":\"$STATUS\",\"error\":\"$ERROR_MSG\"}"
+            echo $LOG_JSON
+            curl -s -X POST "http://host.minikube.internal:9200/bank-logs/_doc"               -H "Content-Type: application/json"               -d "$LOG_JSON" > /dev/null
+            sleep 5
+          done
