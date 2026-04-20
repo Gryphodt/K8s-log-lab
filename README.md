@@ -47,26 +47,32 @@ This lab is part of my SRE portfolio, aligned with **PagerDuty AIOps Ready** and
 ### Step 1: Start Elasticsearch + Kibana
 
 `bash`
+```
 docker-compose -f docker-compose-elk.yaml up -d
 curl http://localhost:9200   
 # Should return JSON
+```
 
 Kibana will be available at http://localhost:5601 (no login).
 
-##Step 2: Start Minikube and deploy the log generator
+### Step 2: Start Minikube and deploy the log generator
 
-`bash`
+bash
+```
 minikube start --cpus=2 --memory=4096 --driver=docker
 kubectl create namespace logging
 kubectl apply -f bank-log-generator.yaml
 kubectl get pods -n logging
+```
 
-##Step 3: Verify logs are flowing to Elasticsearch
+### Step 3: Verify logs are flowing to Elasticsearch
 
-`bash`
+bash
+```
 curl "http://localhost:9200/bank-logs/_search?pretty&size=1"
+```
 
-##Step 4: Import the Kibana dashboard
+### Step 4: Import the Kibana dashboard
 
 Open Kibana → Stack Management → Saved Objects → Import.
 
@@ -74,18 +80,18 @@ Upload kibana-dashboard-export.ndjson.
 
 Go to Dashboard → Open → "Bank Transactions Monitoring".
 
-##Step 5: Run a stress test to simulate an incident
+### Step 5: Run a stress test to simulate an incident
 
-`bash`
+bash
+```
 chmod +x scripts/stress-test.sh
 ./scripts/stress-test.sh
+```
 
-##Observe the dashboard showing a spike in failed transactions.
+## Observe the dashboard showing a spike in failed transactions.
 
-##📊 Dashboard Preview
-https://screenshots/dashboard-overview.png
 
-##🔍 Root Cause Analysis (RCA) Example
+## 🔍 Root Cause Analysis (RCA) Example
 
 Symptom: Sudden increase in failed transactions (from ~10% to 90% for 2 minutes).
 
@@ -97,7 +103,7 @@ Conclusion: The issue is not infrastructure-related; it's a business logic gap w
 
 Recommendation: Implement a pre-validation step in the bank API and improve error messaging for end users.
 
-##🧠 AIOps Relevance
+## 🧠 AIOps Relevance
 
 This lab directly maps to PagerDuty AIOps Ready competencies:
 
@@ -107,7 +113,7 @@ Event correlation – grouping failures by status and error.
 
 Faster RCA – using Kibana to pinpoint the cause in seconds.
 
-##📜 Certifications (Context)
+## 📜 Certifications (Context)
 
 PagerDuty AIOps Ready (2026)
 Datadog SRE Learning Path (2026)
